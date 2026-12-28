@@ -64,6 +64,9 @@ func InitRouter(router *gin.Engine) *gin.Engine {
 	panel.Init(routerGroup)
 	docker.Init(routerGroup)
 
+	// MCP (stateless Streamable HTTP, bearer token auth)
+	router.Any("/mcp", MCPHandler)
+
 	// 开放API
 	openApi.Init(rootRouter)
 

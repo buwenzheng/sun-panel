@@ -42,7 +42,6 @@ func getDefaultConfig() map[string]map[string]string {
 			"source_temp_path": "./runtime/temp", // 存放文件的缓存路径
 			"web_path":         "./web",
 		},
-
 	}
 }
 

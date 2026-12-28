@@ -1,4 +1,10 @@
 
+> [!NOTE]
+> **Personal fork, self-maintained — frozen at v1.7.0-beta25-03-20 (the last open-source state), not tracking upstream.**
+> PRO authorization and version-check callbacks removed (no phone-home), MySQL/Redis dropped (SQLite only),
+> embedded MCP endpoint `POST /mcp` (bearer token: `SUN_PANEL_MCP_TOKEN` env or `[mcp] token` in `conf.ini`).
+> Docker image: `ghcr.io/buwenzheng/sun-panel:latest`.
+
 [[ 简体中文 ]](https://doc.sun-panel.top/zh_cn/) |
 [[ English ]](https://doc.sun-panel.top/)
 
