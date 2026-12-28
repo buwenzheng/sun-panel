@@ -5,20 +5,17 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sun-panel/biz"
 	"sun-panel/global"
 	"sun-panel/initialize/cUserToken"
 	"sun-panel/initialize/config"
 	"sun-panel/initialize/database"
 	"sun-panel/initialize/lang"
 	"sun-panel/initialize/other"
-	"sun-panel/initialize/redis"
 	"sun-panel/initialize/runlog"
 	"sun-panel/initialize/systemSettingCache"
 	"sun-panel/initialize/userToken"
 	"sun-panel/lib/cmn"
 	"sun-panel/models"
-	"sun-panel/structs"
 	"time"
 
 	"log"
@@ -46,10 +43,6 @@ func getDefaultConfig() map[string]map[string]string {
 			"web_path":         "./web",
 		},
 
-		// 此为隐藏配置
-		"pro_auth": {
-			"host": "https://auth.sun-panel.top",
-		},
 	}
 }
 
@@ -86,29 +79,6 @@ func InitApp() error {
 
 	DatabaseConnect()
 
-	// Redis 连接
-	{
-		// 判断是否有使用redis的驱动，没有将不连接
-		cacheDrive := global.Config.GetValueString("base", "cache_drive")
-		queueDrive := global.Config.GetValueString("base", "queue_drive")
-		if cacheDrive == "redis" || queueDrive == "redis" {
-			redisConfig := structs.IniConfigRedis{}
-			global.Config.GetSection("redis", &redisConfig)
-			rdb, err := redis.InitRedis(redis.Options{
-				Addr:     redisConfig.Address,
-				Password: redisConfig.Password,
-				DB:       redisConfig.Db,
-			})
-
-			if err != nil {
-				log.Panicln("Redis initialization error", err)
-				panic(err)
-				// return err
-			}
-			global.RedisDb = rdb
-		}
-	}
-
 	// 初始化用户token
 	global.UserToken = userToken.InitUserToken()
 	tokenExpires := global.Config.GetValueIntOrDefault("base", "token_expires", 168) // 默认7天
@@ -118,30 +88,13 @@ func InitApp() error {
 	global.VerifyCodeCachePool = other.InitVerifyCodeCachePool()
 	global.SystemSetting = systemSettingCache.InItSystemSettingCache()
 	global.SystemMonitor = global.NewCache[interface{}](5*time.Hour, -1, "systemMonitorCache")
-
-	// 注册与统计程序
-	biz.ProAuth = *biz.NewProAuth()
-	biz.ProAuth.Start()
 	return nil
 }
 
 func DatabaseConnect() {
-	// 数据库连接 - 开始
-	var dbClientInfo database.DbClient
-	databaseDrive := global.Config.GetValueStringOrDefault("base", "database_drive")
-	if databaseDrive == database.MYSQL {
-		dbClientInfo = &database.MySQLConfig{
-			Username:    global.Config.GetValueStringOrDefault("mysql", "username"),
-			Password:    global.Config.GetValueStringOrDefault("mysql", "password"),
-			Host:        global.Config.GetValueStringOrDefault("mysql", "host"),
-			Port:        global.Config.GetValueStringOrDefault("mysql", "port"),
-			Database:    global.Config.GetValueStringOrDefault("mysql", "db_name"),
-			WaitTimeout: global.Config.GetValueInt("mysql", "wait_timeout"),
-		}
-	} else {
-		dbClientInfo = &database.SQLiteConfig{
-			Filename: global.Config.GetValueStringOrDefault("sqlite", "file_path"),
-		}
+	// 数据库连接 - 开始（仅 SQLite）
+	dbClientInfo := &database.SQLiteConfig{
+		Filename: global.Config.GetValueStringOrDefault("sqlite", "file_path"),
 	}
 
 	if db, err := database.DbInit(dbClientInfo); err != nil {
@@ -152,7 +105,7 @@ func DatabaseConnect() {
 		models.Db = global.Db
 	}
 
-	if err := database.CreateDatabase(databaseDrive, global.Db); err != nil {
+	if err := database.CreateDatabase(global.Db); err != nil {
 		log.Println("Database initialization error:", err)
 		log.Panicln("Database initialization error", err)
 	}

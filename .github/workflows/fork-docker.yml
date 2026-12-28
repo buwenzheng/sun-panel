@@ -2,7 +2,7 @@ name: fork-docker
 
 on:
   push:
-    branches: [fork]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -4,8 +4,7 @@ import {
   NAlert, NButton, NCard, NDivider, NH3,
   NInput, NPopconfirm, useMessage,
 } from 'naive-ui'
-import { useGlobalSitesettingStore } from './store'
-import { ProAuthOverlay, ProTag, SvgIconOnline } from '@/components/common'
+import { SvgIconOnline } from '@/components/common'
 import { apiRespErrMsg } from '@/utils/cmn'
 
 import {
@@ -15,7 +14,6 @@ import {
 } from '@/api/panel/globalSetting'
 import { t } from '@/locales'
 
-const globalSitesettingStore = useGlobalSitesettingStore()
 const ms = useMessage()
 const customPath = ref('')
 
@@ -78,11 +76,9 @@ onMounted(() => {
   <NCard style="border-radius:10px" class="mt-[10px]" size="small">
     <NH3>
       {{ t("apps.globalSetting.customJSAndCss") }}
-      <ProTag show-icon>
         <div class="max-w-[400px]">
           {{ t("apps.globalSetting.customJSAndCssAlert", { path: customPath }) }}
         </div>
-      </ProTag>
     </NH3>
 
     <NAlert type="error" :bordered="false" style="border-radius: 5px;">
@@ -93,7 +89,6 @@ onMounted(() => {
         {{ t("apps.globalSetting.customDangerAlert") }}
       </span>
     </NAlert>
-    <ProAuthOverlay :show="globalSitesettingStore.proIsExpired">
       <div class="text-slate-500 my-[5px] font-bold">
         JS ({{ `${customPath}/index.js` }})
       </div>
@@ -122,6 +117,5 @@ onMounted(() => {
           {{ t('common.save') }}
         </NButton>
       </div>
-    </ProAuthOverlay>
   </NCard>
 </template>
